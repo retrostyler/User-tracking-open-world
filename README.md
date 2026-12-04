@@ -44,7 +44,7 @@ python scripts/preprocess.py --input-root player_data --output-root public/data 
 npm run dev
 ```
 
-On Windows PowerShell, activate the virtual environment with `\.venv\Scripts\Activate.ps1` (or `.\.venv\Scripts\Activate.ps1` from the repository root).
+On Windows PowerShell, activate the virtual environment with `.\.venv\Scripts\Activate.ps1` from the repository root.
 
 To create and preview a production build:
 
