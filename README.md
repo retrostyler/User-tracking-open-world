@@ -41,7 +41,7 @@ python scripts/preprocess.py --input-root .demo-input --output-root public/synth
 npm run dev
 ```
 
-Open `http://localhost:5173/?demo=synthetic`. The fixture generator creates six fictional matches on the existing map calibrations; it does not read the original dataset. Outputs are isolated under `public/synthetic-data` and ignored by Git. Use the ordinary route for the original dataset only when you have permission. Map artwork rights are separate from telemetry rights.
+Open `http://localhost:5173/?demo=synthetic`. The fixture generator creates six fictional matches on the existing map calibrations; it does not read the original dataset. A generated fictional dataset is checked in under `public/synthetic-data`, so the demo also works with just `npm ci` and `npm run dev`. Regenerate it for pipeline experiments; the original dataset is not modified. Use the ordinary route for the original dataset only when you have permission. Map artwork rights are separate from telemetry rights.
 
 ## Run locally with authorized original data
 
