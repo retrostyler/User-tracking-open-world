@@ -30,7 +30,7 @@ export function ControlPanel({ index, matches, dates, maps, selectedMatch }) {
   return (
     <aside className="panel controls">
       <div className="brand">
-        <div className="eyebrow">LILA BLACK</div>
+        <div className="eyebrow">SYNTHETIC TELEMETRY</div>
         <h1>Player Journey Visualizer</h1>
         <p>Replay matches, inspect player flow, and compare combat, death, loot, and traffic hotspots.</p>
       </div>
@@ -72,7 +72,7 @@ export function ControlPanel({ index, matches, dates, maps, selectedMatch }) {
             <option value="">Select a match</option>
             {matches.map((match) => (
               <option key={match.match_id} value={match.match_id}>
-                {match.date ?? 'unknown'} · {match.map_id} · {match.match_key.slice(0, 8)} · H{match.humans}/B{match.bots}
+                {match.date ?? 'unknown'} · {MAP_CONFIG[match.map_id]?.label ?? match.map_id} · {match.match_key.slice(0, 8)} · H{match.humans}/B{match.bots}
               </option>
             ))}
           </select>

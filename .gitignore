@@ -50,3 +50,8 @@ next-env.d.ts
 .demo-input/
 .venv/
 .demo-output/
+
+# Authorized source data must stay local.
+/player_data/
+/public/data/
+/public/minimaps/

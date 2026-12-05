@@ -53,16 +53,16 @@ function drawPath(ctx, points, { color, dashed = false, alpha = 1 }) {
 
 const MAPS = {
   AmbroseValley: {
-    label: 'Ambrose Valley',
-    minimap: '/minimaps/AmbroseValley_Minimap.png',
+    label: 'Scenario A',
+    minimap: '/schematics/scenario-a.svg',
   },
   GrandRift: {
-    label: 'Grand Rift',
-    minimap: '/minimaps/GrandRift_Minimap.png',
+    label: 'Scenario B',
+    minimap: '/schematics/scenario-b.svg',
   },
   Lockdown: {
-    label: 'Lockdown',
-    minimap: '/minimaps/Lockdown_Minimap.jpg',
+    label: 'Scenario C',
+    minimap: '/schematics/scenario-c.svg',
   },
 };
 
