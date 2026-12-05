@@ -6,8 +6,7 @@ import { Timeline } from './components/Timeline.jsx';
 import { fetchJson, filterMatches, getAvailableDates, getAvailableMaps } from './lib/dataApi.js';
 import { useAppStore } from './store.js';
 
-const synthetic = new URLSearchParams(window.location.search).get('demo') === 'synthetic';
-const dataRoot = synthetic ? '/synthetic-data' : '/data';
+const dataRoot = '/synthetic-data';
 
 export default function App() {
   const [index, setIndex] = useState([]);
@@ -198,8 +197,7 @@ export default function App() {
       />
 
       <main className="workspace">
-        {synthetic && <div className="notice">Synthetic demo — fictional player paths and events. <a href="/">Original dataset</a></div>}
-        {!synthetic && <div className="notice"><a href="?demo=synthetic">Open synthetic demo</a></div>}
+        <div className="notice">Synthetic demonstration — fictional player paths and schematic maps only.</div>
         {status.error && <div className="notice error">{status.error}</div>}
 
         {status.loading && <div className="notice">Loading generated data…</div>}
@@ -208,7 +206,7 @@ export default function App() {
           <div className="notice warn">
             No generated data yet. Run{' '}
             <code>
-              {synthetic ? 'python scripts/generate_synthetic.py && python scripts/preprocess.py --input-root .demo-input --output-root public/synthetic-data --timestamp-unit ms --timeline-scale ms' : 'python scripts/preprocess.py --input-root player_data --output-root public/data --timestamp-unit auto'}
+              python scripts/generate_synthetic.py && python scripts/preprocess.py --input-root .demo-input --output-root public/synthetic-data --timestamp-unit ms --timeline-scale ms
             </code>
             .
           </div>

@@ -2,7 +2,7 @@
 
 ## What I built
 
-This project is a static telemetry visualizer for LILA BLACK match data. I used a Python preprocessing step and a React/Vite frontend because the expensive work is data normalization, coordinate mapping, and aggregation, while the UI only needs to replay already-shaped JSON quickly.
+This project is a static telemetry visualizer originally developed against game match data. The current demo uses only generated fictional telemetry and original schematic backgrounds. I used a Python preprocessing step and a React/Vite frontend because the expensive work is data normalization, coordinate mapping, and aggregation, while the UI only needs to replay already-shaped JSON quickly.
 
 - **Python + pandas/pyarrow/numpy**: reads the raw parquet-like `.nakama-0` files, normalizes timestamps, maps world coordinates to minimap pixels, and writes compact JSON.
 - **React + Vite**: gives a lightweight local app for fast iteration and easy static deployment.
@@ -12,7 +12,7 @@ This project is a static telemetry visualizer for LILA BLACK match data. I used 
 ## Data flow
 
 ```text
-player_data/**/*.nakama-0
+.demo-input/**/*.nakama-0
         ↓
 scripts/preprocess.py
         ↓
@@ -20,12 +20,12 @@ read parquet files → normalize fields → convert timestamps → compute relat
         ↓
 world coordinates x/z → minimap pixels px/py
         ↓
-public/data/index.json
-public/data/summary.json
-public/data/matches/<match>.json
-public/data/heatmaps/<map>.json
+public/synthetic-data/index.json
+public/synthetic-data/summary.json
+public/synthetic-data/matches/<match>.json
+public/synthetic-data/heatmaps/<map>.json
         ↓
-React app fetches static JSON from /data
+React app fetches static JSON from /synthetic-data
         ↓
 Zustand stores selected map/date/match, playback time, layer toggles
         ↓

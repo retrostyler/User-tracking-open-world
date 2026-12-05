@@ -1,24 +1,24 @@
 export const MAP_CONFIG = {
   AmbroseValley: {
-    label: 'Ambrose Valley',
+    label: 'Scenario A',
     scale: 900,
     originX: -370,
     originZ: -473,
-    minimap: '/minimaps/AmbroseValley_Minimap.png',
+    minimap: '/schematics/scenario-a.svg',
   },
   GrandRift: {
-    label: 'Grand Rift',
+    label: 'Scenario B',
     scale: 581,
     originX: -290,
     originZ: -290,
-    minimap: '/minimaps/GrandRift_Minimap.png',
+    minimap: '/schematics/scenario-b.svg',
   },
   Lockdown: {
-    label: 'Lockdown',
+    label: 'Scenario C',
     scale: 1000,
     originX: -500,
     originZ: -500,
-    minimap: '/minimaps/Lockdown_Minimap.jpg',
+    minimap: '/schematics/scenario-c.svg',
   },
 };
 

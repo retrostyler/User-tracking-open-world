@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+const dist = 'dist';
+assert.ok(existsSync(join(dist,'index.html')));
+for (const dir of ['player_data','data','minimaps']) assert.ok(!existsSync(join(dist,dir)), 'Unexpected historical directory: '+dir);
+const root = readdirSync(dist).sort();
+assert.deepEqual(root,['assets','index.html','schematics','synthetic-data'].sort());
+assert.deepEqual(readdirSync(join(dist,'schematics')).sort(),['scenario-a.svg','scenario-b.svg','scenario-c.svg']);
+const index=JSON.parse(readFileSync(join(dist,'synthetic-data','index.json'),'utf8'));
+assert.equal(index.length,6);
+assert.ok(index.every(m=>m.match_id.startsWith('synthetic-')));
+assert.equal(index.reduce((sum,m)=>sum+m.rows,0),156);
+console.log('Synthetic-only build asset checks passed.');
