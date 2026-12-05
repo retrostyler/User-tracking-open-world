@@ -64,7 +64,7 @@ The `1 - v` flip is needed because game `z` increases upward in the world, while
 ## Assumptions and ambiguous data handling
 
 - The raw files are treated as parquet data even though the filenames use the `.nakama-0` suffix.
-- Numeric match-relative timestamps appeared to be in seconds, so the pipeline scales them to milliseconds for smooth playback.
+- The original dataset has seconds-like deltas despite some Parquet timestamp metadata. The legacy `auto` timeline heuristic preserves its behavior; new datasets should use explicit timestamp units and `--timeline-scale ms` to avoid double conversion. Short matches can otherwise be misclassified.
 - The minimap coordinate configs are manually calibrated per map. This is explicit and easy to audit, but it assumes the minimap image and world bounds stay stable.
 - Unknown map IDs are treated as errors instead of silently drawing incorrect positions.
 - Out-of-bounds coordinates are clipped rather than dropped so a match remains replayable, while the summary still reports how often this happened.

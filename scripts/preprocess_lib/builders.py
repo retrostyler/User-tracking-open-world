@@ -14,8 +14,9 @@ def downsample_path(points: list[list[float | int]], max_points: int) -> list[li
     if len(points) <= max_points:
         return points
 
-    step = math.ceil(len(points) / max_points)
-    return points[::step]
+    if max_points < 2:
+        raise ValueError('Path cap must be at least two')
+    return [points[(i * (len(points) - 1)) // (max_points - 1)] for i in range(max_points)]
 
 
 def event_counter_dict(series: pd.Series) -> dict[str, int]:

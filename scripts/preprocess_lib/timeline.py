@@ -30,7 +30,7 @@ def infer_timeline_scale(match_durations: pd.Series) -> tuple[float, str]:
     return 1.0, "already_ms"
 
 
-def add_relative_match_time(df: pd.DataFrame) -> tuple[pd.DataFrame, str, dict]:
+def add_relative_match_time(df: pd.DataFrame, timeline_scale: str = 'auto') -> tuple[pd.DataFrame, str, dict]:
     """Add ts_rel_ms after detecting whether match deltas need scaling."""
     df = df.copy()
 
@@ -42,7 +42,14 @@ def add_relative_match_time(df: pd.DataFrame) -> tuple[pd.DataFrame, str, dict]:
 
     raw_match_durations = raw_rel.groupby(df["match_id"]).max()
 
-    scale, scale_mode = infer_timeline_scale(raw_match_durations)
+    if timeline_scale == "auto":
+        scale, scale_mode = infer_timeline_scale(raw_match_durations)
+    elif timeline_scale == "ms":
+        scale, scale_mode = 1.0, "explicit_ms"
+    elif timeline_scale == "seconds-like":
+        scale, scale_mode = 1000.0, "explicit_seconds_like"
+    else:
+        raise ValueError("Unknown timeline scale")
 
     df["ts_rel_ms"] = (raw_rel * scale).round().astype("int64")
 
