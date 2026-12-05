@@ -38,7 +38,11 @@ def date_from_day_folder(folder_name: str) -> str | None:
     if not month:
         return None
 
-    return f"2026-{month}-{int(day):02d}"
+    from datetime import date
+    try:
+        return date(2026, int(month), int(day)).isoformat()
+    except ValueError:
+        return None
 
 
 def is_human_user(user_id: str) -> bool:
@@ -50,7 +54,10 @@ def strip_nakama(match_id: str) -> str:
 
 
 def safe_match_filename(match_id: str) -> str:
-    return strip_nakama(match_id).replace("/", "_").replace(".", "_") + ".json"
+    key = strip_nakama(match_id)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", key):
+        raise ValueError("Invalid match identifier")
+    return key + ".json"
 
 
 def decode_event(value: Any) -> str:
@@ -106,12 +113,12 @@ def write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with path.open("w", encoding="utf-8") as f:
-        json.dump(payload, f, separators=(",", ":"))
+        json.dump(payload, f, separators=(",", ":"), allow_nan=False)
 
 
 def pretty_write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     with path.open("w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+        json.dump(payload, f, indent=2, allow_nan=False)
         f.write("\n")

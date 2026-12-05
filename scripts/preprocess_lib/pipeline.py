@@ -60,6 +60,9 @@ def parse_args() -> argparse.Namespace:
         help="Unit for numeric ts values. Parquet timestamp(ms) is auto-detected safely.",
     )
 
+    parser.add_argument("--timeline-scale", choices=("auto","ms","seconds-like"), default="auto",
+                        help="Legacy auto heuristic, trust normalized milliseconds, or rescale known seconds-like deltas.")
+    parser.add_argument("--allow-partial", action="store_true", help="Allow unreadable files; summary records failures.")
     return parser.parse_args()
 
 
@@ -87,16 +90,25 @@ def prepare_dataframe(
     df: pd.DataFrame,
     timestamp_unit: str,
     stats: PreprocessStats,
+    timeline_scale: str = 'auto',
 ) -> tuple[pd.DataFrame, str]:
     df = df.copy()
-
+    if df.empty or df[["user_id","match_id","map_id","ts","event"]].isna().any().any():
+        raise ValueError("Missing required telemetry values")
+    import numpy as np
+    for column in ("x","y","z"):
+        df[column] = pd.to_numeric(df[column], errors="coerce")
+        if not np.isfinite(df[column]).all():
+            raise ValueError(f"Non-finite coordinate: {column}")
+    if (df.groupby("match_id")["map_id"].nunique() > 1).any():
+        raise ValueError("A match contains multiple maps")
     df["user_id"] = df["user_id"].astype(str)
     df["match_id"] = df["match_id"].astype(str)
     df["map_id"] = df["map_id"].astype(str)
 
     df["ts_ms"], timestamp_unit_used = timestamp_to_ms(df["ts"], timestamp_unit)
 
-    df, timeline_scale_mode, duration_summary = add_relative_match_time(df)
+    df, timeline_scale_mode, duration_summary = add_relative_match_time(df, timeline_scale)
 
     df.attrs["timeline_scale_mode"] = timeline_scale_mode
     df.attrs["duration_summary"] = duration_summary
@@ -122,9 +134,11 @@ def write_outputs(
     grid_size: int,
     max_path_points_per_player: int,
 ) -> list[dict]:
-    clear_generated_json(output_root)
-
     index = build_index(df)
+    names = [row['data_file'].casefold() for row in index]
+    if len(names) != len(set(names)):
+        raise ValueError('Colliding match filenames')
+    clear_generated_json(output_root)
     write_json(output_root / "index.json", index)
 
     for match_id, match_df in df.groupby("match_id", sort=True):
@@ -207,17 +221,24 @@ def main() -> int:
 
     try:
         validate_coordinate_formula()
+        if not 1 <= args.grid_size <= 1024 or not 2 <= args.max_path_points_per_player <= 100000:
+            raise ValueError('Grid or path cap outside supported bounds')
+        if input_root.resolve() == output_root.resolve():
+            raise ValueError('Input and output directories must differ')
 
         if not input_root.exists():
             print(f"Input root not found: {input_root}", file=sys.stderr)
             return 1
 
         raw_df = load_all_data(input_root, stats)
+        if stats.files_failed and not args.allow_partial:
+            raise ValueError(f'{stats.files_failed} unreadable files; use --allow-partial to acknowledge')
 
         df, timestamp_unit_used = prepare_dataframe(
             raw_df,
             args.timestamp_unit,
             stats,
+            args.timeline_scale,
         )
 
         index = write_outputs(

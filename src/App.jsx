@@ -6,6 +6,9 @@ import { Timeline } from './components/Timeline.jsx';
 import { fetchJson, filterMatches, getAvailableDates, getAvailableMaps } from './lib/dataApi.js';
 import { useAppStore } from './store.js';
 
+const synthetic = new URLSearchParams(window.location.search).get('demo') === 'synthetic';
+const dataRoot = synthetic ? '/synthetic-data' : '/data';
+
 export default function App() {
   const [index, setIndex] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -32,8 +35,8 @@ export default function App() {
         setStatus({ loading: true, error: null });
 
         const [indexData, summaryData] = await Promise.all([
-          fetchJson('/data/index.json'),
-          fetchJson('/data/summary.json').catch(() => null),
+          fetchJson(`${dataRoot}/index.json`),
+          fetchJson(`${dataRoot}/summary.json`).catch(() => null),
         ]);
 
         if (!cancelled) {
@@ -77,6 +80,8 @@ export default function App() {
 
     if ((!selectedMatchId || !selectedStillVisible) && filteredMatches.length > 0) {
       setSelectedMatchId(filteredMatches[0].match_id);
+    } else if (filteredMatches.length === 0 && selectedMatchId) {
+      setSelectedMatchId(null);
     }
   }, [status.loading, selectedMatchId, filteredMatches, setSelectedMatchId]);
 
@@ -91,10 +96,12 @@ export default function App() {
         return;
       }
 
+      setMatch(null);
+      setIsPlaying(false);
       try {
         setStatus((prev) => ({ ...prev, error: null }));
 
-        const payload = await fetchJson(`/data/matches/${selectedMatchIndex.data_file}`);
+        const payload = await fetchJson(`${dataRoot}/matches/${selectedMatchIndex.data_file}`);
 
         if (!cancelled) {
           setMatch(payload);
@@ -127,8 +134,9 @@ export default function App() {
         return;
       }
 
+      setHeatmap(null);
       try {
-        const payload = await fetchJson(`/data/heatmaps/${activeMapId}.json`);
+        const payload = await fetchJson(`${dataRoot}/heatmaps/${activeMapId}.json`);
         if (!cancelled) {
           setHeatmap(payload);
         }
@@ -190,6 +198,8 @@ export default function App() {
       />
 
       <main className="workspace">
+        {synthetic && <div className="notice">Synthetic demo — fictional player paths and events. <a href="/">Original dataset</a></div>}
+        {!synthetic && <div className="notice"><a href="?demo=synthetic">Open synthetic demo</a></div>}
         {status.error && <div className="notice error">{status.error}</div>}
 
         {status.loading && <div className="notice">Loading generated data…</div>}
@@ -198,7 +208,7 @@ export default function App() {
           <div className="notice warn">
             No generated data yet. Run{' '}
             <code>
-              python scripts/preprocess.py --input-root player_data --output-root public/data --timestamp-unit ms
+              {synthetic ? 'python scripts/generate_synthetic.py && python scripts/preprocess.py --input-root .demo-input --output-root public/synthetic-data --timestamp-unit ms --timeline-scale ms' : 'python scripts/preprocess.py --input-root player_data --output-root public/data --timestamp-unit auto'}
             </code>
             .
           </div>

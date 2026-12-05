@@ -39,6 +39,8 @@ def datetime_series_to_ms(series: pd.Series) -> tuple[pd.Series, str]:
     Parquet timestamp(ms) can load as datetime64[ms].
     If we blindly divide by 1_000_000, duration collapses to zero.
     """
+    if series.isna().any():
+        raise ValueError('Missing datetime timestamps')
     dtype = series.dtype
     unit = getattr(dtype, "unit", None)
 
@@ -79,6 +81,8 @@ def timestamp_to_ms(series: pd.Series, requested_unit: str = "auto") -> tuple[pd
     numeric = pd.to_numeric(series, errors="coerce")
 
     if numeric.notna().all():
+        if not np.isfinite(numeric).all():
+            raise ValueError('Non-finite timestamps')
         resolved_unit = (
             infer_numeric_timestamp_unit(numeric)
             if requested_unit == "auto"
@@ -86,7 +90,10 @@ def timestamp_to_ms(series: pd.Series, requested_unit: str = "auto") -> tuple[pd
         )
 
         factor = TIMESTAMP_UNIT_TO_MS_FACTOR[resolved_unit]
-        return (numeric.astype("float64") * factor).round().astype("int64"), resolved_unit
+        scaled = (numeric.astype('float64') * factor).round()
+        if not np.isfinite(scaled).all() or (scaled.abs() >= 2**63).any():
+            raise ValueError('Timestamp overflow')
+        return scaled.astype('int64'), resolved_unit
 
     converted = pd.to_datetime(series, errors="coerce")
 
